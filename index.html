@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="StudyBuddy - ผู้ช่วยเรียนรู้ส่วนตัวและคลังข้อสอบแยกระดับชั้นและสาขาย่อย คำนวณเกรด จับเวลา วางแผนการเรียน" />
+  <title>📚 StudyBuddy | ผู้ช่วยในการเรียนรู้และคลังข้อสอบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header" style="display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem 1.5rem;">
+      <img src="pink_owl_logo.png" alt="StudyBuddy Logo" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover;" />
+      <h2 class="logo-text">StudyBuddy</h2>
+    </div>
+    <div class="user-section" style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem; width: 100%;">
+        <div class="user-avatar" id="userAvatarSidebar">👤</div>
+        <div style="display: flex; flex-direction: column; overflow: hidden; flex: 1;">
+          <span class="user-name" id="userNameDisplay" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">นักเรียน</span>
+          <span class="premium-badge" id="premiumBadge" style="display: none; background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: var(--radius-sm); width: fit-content; margin-top: 2px; text-align: center;">⭐ PREMIUM</span>
+        </div>
+      </div>
+      <button class="btn btn-secondary" id="logoutBtn" style="display: none; font-size: 0.75rem; padding: 0.35rem 0.6rem; width: 100%; height: auto; border-radius: var(--radius-sm); margin-top: 4px;">🚪 ออกจากระบบ</button>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item active" data-page="gpa" id="nav-gpa">
+        <span class="nav-icon">🎓</span>
+        <span class="nav-text">คำนวณเกรด</span>
+      </li>
+      <li class="nav-item" data-page="login" id="nav-login">
+        <span class="nav-icon">🔑</span>
+        <span class="nav-text">เข้าสู่ระบบ</span>
+      </li>
+      <li class="nav-item" data-page="advisor" id="nav-advisor">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-text">ที่ปรึกษา</span>
+      </li>
+      <li class="nav-item" data-page="planner" id="nav-planner">
+        <span class="nav-icon">📅</span>
+        <span class="nav-text">ตารางวันหยุด</span>
+      </li>
+      <li class="nav-item" data-page="test" id="nav-test">
+        <span class="nav-icon">📝</span>
+        <span class="nav-text">ข้อสอบ</span>
+      </li>
+      <li class="nav-item" data-page="timer" id="nav-timer">
+        <span class="nav-icon">⏱️</span>
+        <span class="nav-text">จับเวลา</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <button class="settings-btn" id="settingsBtn">
+        <span>⚙️</span>
+        <span class="nav-text">ตั้งค่า</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-item active" data-page="gpa">🎓<span>เกรด</span></button>
+    <button class="mobile-nav-item" data-page="login">🔑<span>ล็อกอิน</span></button>
+    <button class="mobile-nav-item" data-page="advisor">🤖<span>ที่ปรึกษา</span></button>
+    <button class="mobile-nav-item" data-page="planner">📅<span>แผน</span></button>
+    <button class="mobile-nav-item" data-page="test">📝<span>ข้อสอบ</span></button>
+    <button class="mobile-nav-item" data-page="timer">⏱️<span>จับเวลา</span></button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header-left">
+        <button class="hamburger" id="hamburgerBtn">☰</button>
+        <h1 class="page-title" id="pageTitle">🎓 คำนวณผลการเรียน</h1>
+      </div>
+      <div class="header-right">
+        <div class="theme-picker" id="themePicker">
+          <button class="theme-dot" data-theme="pink" style="background: hsl(340, 82%, 76%)" title="ชมพู"></button>
+          <button class="theme-dot" data-theme="green" style="background: hsl(152, 60%, 65%)" title="เขียว"></button>
+          <button class="theme-dot" data-theme="blue" style="background: hsl(210, 80%, 72%)" title="ฟ้า"></button>
+          <button class="theme-dot" data-theme="yellow" style="background: hsl(45, 90%, 70%)" title="เหลือง"></button>
+          <button class="theme-dot" data-theme="purple" style="background: hsl(270, 60%, 72%)" title="ม่วง"></button>
+          <button class="theme-dot" data-theme="orange" style="background: hsl(25, 85%, 70%)" title="ส้ม"></button>
+          <button class="theme-dot" data-theme="red" style="background: hsl(0, 75%, 72%)" title="แดง"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal-card settings-modal-card">
+        <div class="modal-header">
+          <h2>⚙️ ตั้งค่า</h2>
+          <button class="modal-close" id="closeSettings">&times;</button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">ชื่อผู้ใช้</label>
+          <input type="text" class="form-input" id="usernameInput" placeholder="ระบุชื่อของคุณ" maxlength="30" />
+          <label class="form-label" style="margin-top:1rem">เลือกสีธีม</label>
+          <div class="theme-grid">
+            <button class="theme-option" data-theme="pink"><span class="theme-swatch" style="background: hsl(340, 82%, 76%)"></span>ชมพู</button>
+            <button class="theme-option" data-theme="green"><span class="theme-swatch" style="background: hsl(152, 60%, 65%)"></span>เขียว</button>
+            <button class="theme-option" data-theme="blue"><span class="theme-swatch" style="background: hsl(210, 80%, 72%)"></span>ฟ้า</button>
+            <button class="theme-option" data-theme="yellow"><span class="theme-swatch" style="background: hsl(45, 90%, 70%)"></span>เหลือง</button>
+            <button class="theme-option" data-theme="purple"><span class="theme-swatch" style="background: hsl(270, 60%, 72%)"></span>ม่วง</button>
+            <button class="theme-option" data-theme="orange"><span class="theme-swatch" style="background: hsl(25, 85%, 70%)"></span>ส้ม</button>
+            <button class="theme-option" data-theme="red"><span class="theme-swatch" style="background: hsl(0, 75%, 72%)"></span>แดง</button>
+          </div>
+          <button class="btn btn-primary" id="saveSettings" style="margin-top:1.5rem;width:100%">💾 บันทึก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment/Subscription Modal -->
+    <div class="modal-overlay" id="paymentModal">
+      <div class="modal-card payment-modal-card" style="max-width: 480px;">
+        <div class="modal-header">
+          <h2>⭐ สมัครสมาชิก StudyBuddy Premium</h2>
+          <button class="modal-close" id="closePaymentModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="premium-benefits" style="background: var(--primary-subtle); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; border-left: 4px solid var(--primary);">
+            <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary-dark);">สิทธิพิเศษสำหรับ Premium:</h3>
+            <ul style="list-style-type: '⚡ '; margin-left: 1.25rem; font-size: 0.85rem; line-height: 1.6; color: var(--text-primary);">
+              <li>ถามคำถามที่ปรึกษา AI ได้ไม่จำกัด (ฟรี 3 คำถามต่อวัน)</li>
+              <li>ระบบวิเคราะห์การเรียนได้ลึกซึ้งและแม่นยำขึ้น</li>
+              <li>ไม่มีการจำกัดระยะเวลาการใช้งานใดๆ</li>
+            </ul>
+            <div class="price-tag" style="margin-top: 1rem; font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); text-align: center;">เพียง 99 บาท / เดือน</div>
+          </div>
+          
+          <label class="form-label">เลือกช่องทางการชำระเงิน</label>
+          <div class="payment-methods-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; margin-top: 0.35rem;">
+            <button class="payment-method-btn active" id="methodQRBtn" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.75rem; border: 2px solid var(--primary); background: #fff; border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast);">
+              <span style="font-size: 1.5rem;">📱</span>
+              <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary);">QR Code / PromptPay</span>
+            </button>
+            <button class="payment-method-btn" id="methodTrueMoneyBtn" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.75rem; border: 2px solid var(--border-color); background: rgba(255,255,255,0.5); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast);">
+              <span style="font-size: 1.5rem;">🧡</span>
+              <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary);">TrueMoney Wallet</span>
+            </button>
+          </div>
+
+          <!-- QR Code Section -->
+          <div id="paymentQRSection" class="payment-detail-section" style="text-align: center; background: #fff; border-radius: var(--radius-md); padding: 1rem; border: 1px solid var(--border-light);">
+            <p class="payment-instruction" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">สแกน QR Code เพื่อชำระเงินผ่าน Mobile Banking</p>
+            <div class="qr-code-wrapper" style="display: inline-block; padding: 0.5rem; background: #fff; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 0.75rem;">
+              <svg class="mock-qr-code" width="160" height="160" viewBox="0 0 100 100">
+                <rect width="100" height="100" fill="white"/>
+                <rect x="5" y="5" width="20" height="20" fill="black"/>
+                <rect x="8" y="8" width="14" height="14" fill="white"/>
+                <rect x="11" y="11" width="8" height="8" fill="black"/>
+                
+                <rect x="75" y="5" width="20" height="20" fill="black"/>
+                <rect x="78" y="8" width="14" height="14" fill="white"/>
+                <rect x="81" y="11" width="8" height="8" fill="black"/>
+
+                <rect x="5" y="75" width="20" height="20" fill="black"/>
+                <rect x="8" y="78" width="14" height="14" fill="white"/>
+                <rect x="11" y="81" width="8" height="8" fill="black"/>
+                
+                <rect x="30" y="5" width="10" height="5" fill="black"/>
+                <rect x="45" y="10" width="5" height="15" fill="black"/>
+                <rect x="55" y="5" width="15" height="5" fill="black"/>
+                <rect x="30" y="25" width="25" height="5" fill="black"/>
+                <rect x="60" y="20" width="10" height="10" fill="black"/>
+                
+                <rect x="5" y="30" width="5" height="15" fill="black"/>
+                <rect x="15" y="35" width="10" height="5" fill="black"/>
+                <rect x="20" y="45" width="5" height="15" fill="black"/>
+                <rect x="5" y="65" width="10" height="5" fill="black"/>
+                
+                <rect x="35" y="35" width="30" height="30" fill="black"/>
+                <rect x="40" y="40" width="20" height="20" fill="white"/>
+                <rect x="47" y="47" width="6" height="6" fill="#003D7C"/>
+                
+                <rect x="75" y="30" width="15" height="5" fill="black"/>
+                <rect x="85" y="40" width="10" height="15" fill="black"/>
+                <rect x="75" y="60" width="5" height="10" fill="black"/>
+                
+                <rect x="30" y="75" width="15" height="5" fill="black"/>
+                <rect x="35" y="85" width="5" height="10" fill="black"/>
+                <rect x="50" y="75" width="10" height="20" fill="black"/>
+                <rect x="65" y="85" width="20" height="5" fill="black"/>
+              </svg>
+            </div>
+            <div class="payment-amount" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">ยอดชำระ: 99.00 บาท</div>
+          </div>
+
+          <!-- TrueMoney Section -->
+          <div id="paymentTrueMoneySection" class="payment-detail-section" style="display: none; background: #fff; border-radius: var(--radius-md); padding: 1.25rem; border: 1px solid var(--border-light);">
+            <p class="payment-instruction" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">กรอกเบอร์โทรศัพท์ TrueMoney Wallet 10 หลัก</p>
+            <div class="form-group">
+              <input type="tel" class="form-input" id="truemoneyPhone" placeholder="เช่น 0891234567" maxlength="10" style="text-align: center; font-size: 1.1rem; letter-spacing: 0.05em;" />
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">ระบบจะส่งรายการชำระเงินไปยังแอป TrueMoney Wallet ของคุณ</p>
+            <div class="payment-amount" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem; text-align: center; margin-top: 1rem;">ยอดชำระ: 99.00 บาท</div>
+          </div>
+
+          <button class="btn btn-success" id="confirmPaymentBtn" style="margin-top: 1.5rem; width: 100%; font-size: 1rem; padding: 0.8rem;">✔️ ชำระเงิน 99 บาทสำเร็จ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: GPA Calculator -->
+    <section class="page active" id="page-gpa">
+      <div class="page-container">
+        <!-- Logo and App Welcome Banner -->
+        <div class="card glass-card logo-banner" style="display: flex; align-items: center; gap: 1.5rem; padding: 1.5rem; margin-bottom: 1.25rem;">
+          <img src="pink_owl_logo.png" alt="StudyBuddy Logo" style="width: 80px; height: 80px; border-radius: var(--radius-md); object-fit: cover; box-shadow: var(--shadow-md);" />
+          <div>
+            <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 0.25rem;">ยินดีต้อนรับสู่ StudyBuddy!</h2>
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">ผู้ช่วยเรียนรู้ส่วนตัวพร้อมที่ปรึกษา AI และคลังข้อสอบอัจฉริยะ</p>
+          </div>
+        </div>
+
+        <div class="card glass-card">
+          <h2 class="card-title">➕ เพิ่มรายวิชา</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">ชื่อวิชา</label>
+              <input type="text" class="form-input" id="gpaSubjectName" placeholder="เช่น คณิตศาสตร์" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">หน่วยกิต</label>
+              <input type="number" class="form-input" id="gpaCredits" placeholder="3" min="1" max="12" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">เกรด</label>
+              <select class="form-input" id="gpaGrade">
+                <option value="4">A (4.00)</option>
+                <option value="3.5">B+ (3.50)</option>
+                <option value="3">B (3.00)</option>
+                <option value="2.5">C+ (2.50)</option>
+                <option value="2">C (2.00)</option>
+                <option value="1.5">D+ (1.50)</option>
+                <option value="1">D (1.00)</option>
+                <option value="0">F (0.00)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">เทอม / ปีการศึกษา</label>
+              <input type="text" class="form-input" id="gpaSemester" placeholder="เช่น 1/2568" />
+            </div>
+          </div>
+          <button class="btn btn-primary" id="addSubjectBtn">➕ เพิ่มวิชา</button>
+        </div>
+
+        <!-- GPA Summary -->
+        <div class="card glass-card" id="gpaSummaryCard">
+          <h2 class="card-title">📊 สรุปผลการเรียน</h2>
+          <div class="gpax-display" id="gpaxDisplay">
+            <div class="gpax-circle">
+              <span class="gpax-value" id="gpaxValue">0.00</span>
+              <span class="gpax-label">GPAX</span>
+            </div>
+          </div>
+          <div id="gpaSemesterTables"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: Study Advisor -->
+    <section class="page" id="page-advisor">
+      <div class="page-container">
+        <!-- Chat Container -->
+        <div class="card glass-card chat-container" id="advisorChatContainer">
+          <div class="chat-header-bar" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light); margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0;">🤖 ที่ปรึกษาการเรียน AI</h2>
+            <div class="advisor-status" id="advisorQuotaDisplay" style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">
+              โควต้าวันนี้: <span id="quotaCount">3/3</span> คำถาม
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be inserted here -->
+          </div>
+          
+          <!-- Locked view when not logged in -->
+          <div id="advisorLockedOverlay" style="display: none; text-align: center; padding: 1.5rem; background: rgba(255,255,255,0.9); border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 0.75rem; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem;">
+            <p style="font-size: 0.9rem; color: var(--text-primary); margin: 0;">🔑 กรุณาเข้าสู่ระบบเพื่อใช้งานผู้ช่วยเรียน AI</p>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 0.5rem;">
+              <button class="btn btn-secondary" id="goToLoginBtn">เข้าสู่ระบบ</button>
+              <button class="btn btn-primary" id="advisorSubPremiumBtn">สมัคร Premium 99 บ.</button>
+            </div>
+          </div>
+
+          <div class="chat-input-area" id="advisorInputArea">
+            <input type="text" class="form-input chat-input" id="chatInput" placeholder="พิมพ์ข้อความ... เช่น 'ฉันอ่อนวิชาคณิต'" />
+            <button class="btn btn-primary chat-send" id="chatSendBtn">📨</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: Login -->
+    <section class="page" id="page-login">
+      <div class="page-container">
+        <!-- Not Logged In View -->
+        <div class="card glass-card auth-container" id="loginAuthForm" style="margin-top: 1rem;">
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <span style="font-size: 3rem;">🔐</span>
+            <h2 class="card-title" style="margin-top: 0.5rem; margin-bottom: 0.25rem;">เข้าสู่ระบบ StudyBuddy</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">เชื่อมโยงวิชาเรียน แผนการศึกษา และข้อสอบกับบัญชีของคุณ</p>
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">อีเมล (Email)</label>
+            <input type="email" class="form-input" id="authEmail" placeholder="student@studybuddy.com" />
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">รหัสผ่าน (Password)</label>
+            <input type="password" class="form-input" id="authPassword" placeholder="อย่างน้อย 6 ตัวอักษร" />
+          </div>
+          <button class="btn btn-primary" id="authLoginBtn" style="margin-top: 1.5rem; width: 100%;">🔑 เข้าสู่ระบบ</button>
+        </div>
+
+        <!-- Logged In View -->
+        <div class="card glass-card auth-container" id="loginUserInfoForm" style="display: none; text-align: center; margin-top: 1rem;">
+          <span style="font-size: 3rem;">👤</span>
+          <h2 class="card-title" style="margin-top: 0.5rem; margin-bottom: 0.25rem;" id="loginUserTitle">เข้าสู่ระบบแล้ว</h2>
+          <p id="loginUserEmail" style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">student@studybuddy.com</p>
+          
+          <div class="premium-status-box" style="margin-bottom: 1.5rem; padding: 1.25rem; border-radius: var(--radius-md); background: var(--primary-subtle); display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
+            <span id="loginPremiumStatusText" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">สถานะสมาชิก: ทั่วไป (ฟรี)</span>
+            <button class="btn btn-primary" id="loginSubPremiumBtn" style="margin-top: 0.75rem; width: 100%;">⭐ สมัครสมาชิก Premium 99 บ./เดือน</button>
+          </div>
+
+          <button class="btn btn-danger" id="authLogoutBtn" style="width: 100%;">🚪 ออกจากระบบ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: Weekend Planner -->
+    <section class="page" id="page-planner">
+      <div class="page-container">
+        <div class="planner-header-bar">
+          <h2>📅 ตารางเรียนวันหยุด</h2>
+          <button class="btn btn-primary" id="addTaskBtn">➕ เพิ่มภารกิจ</button>
+        </div>
+        <div class="planner-progress-bar">
+          <div class="progress-track">
+            <div class="progress-fill" id="plannerProgressFill" style="width:0%"></div>
+          </div>
+          <span class="progress-text" id="plannerProgressText">0 / 0 เสร็จสิ้น</span>
+        </div>
+        <div class="planner-columns">
+          <div class="planner-day card glass-card">
+            <h3 class="day-title">🟦 วันเสาร์</h3>
+            <div class="task-list" id="saturdayTasks"></div>
+          </div>
+          <div class="planner-day card glass-card">
+            <h3 class="day-title">🟧 วันอาทิตย์</h3>
+            <div class="task-list" id="sundayTasks"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Task Modal -->
+      <div class="modal-overlay" id="taskModal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>➕ เพิ่มภารกิจ</h2>
+            <button class="modal-close" id="closeTaskModal">&times;</button>
+          </div>
+          <div class="modal-body">
+            <label class="form-label">วัน</label>
+            <select class="form-input" id="taskDay">
+              <option value="saturday">วันเสาร์</option>
+              <option value="sunday">วันอาทิตย์</option>
+            </select>
+            <label class="form-label">ชื่อวิชา / ภารกิจ</label>
+            <input type="text" class="form-input" id="taskName" placeholder="เช่น ทบทวนฟิสิกส์" />
+            <label class="form-label">เวลาเริ่มต้น</label>
+            <input type="time" class="form-input" id="taskTimeStart" />
+            <label class="form-label">เวลาสิ้นสุด</label>
+            <input type="time" class="form-input" id="taskTimeEnd" />
+            <label class="form-label">หมายเหตุ (ไม่บังคับ)</label>
+            <input type="text" class="form-input" id="taskNote" placeholder="เช่น บทที่ 3-5" />
+            <button class="btn btn-primary" id="saveTaskBtn" style="margin-top:1rem;width:100%">💾 บันทึก</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: Practice Test -->
+    <section class="page" id="page-test">
+      <div class="page-container">
+        <!-- Test Selection -->
+        <div id="testSelection" class="test-selection">
+          
+          <!-- Step 1: Level Selection -->
+          <div id="levelSelection">
+            <h2 class="section-title">📝 เลือกประเภทข้อสอบตามระดับชั้น</h2>
+            <div class="level-grid">
+              <button class="level-card glass-card" data-level="primary">
+                <span class="level-icon">🎒</span>
+                <span class="level-name">ประถมศึกษา</span>
+                <span class="level-desc">ระดับชั้นประถมปีที่ 1 - 6</span>
+              </button>
+              <button class="level-card glass-card" data-level="junior_high">
+                <span class="level-icon">🏫</span>
+                <span class="level-name">มัธยมศึกษาตอนต้น</span>
+                <span class="level-desc">ระดับชั้นมัธยมปีที่ 1 - 3</span>
+              </button>
+              <button class="level-card glass-card" data-level="senior_high">
+                <span class="level-icon">🎓</span>
+                <span class="level-name">มัธยมศึกษาตอนปลาย</span>
+                <span class="level-desc">ระดับชั้นมัธยมปีที่ 4 - 6</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Subject & Subcategory Selection (Hidden by default) -->
+          <div id="subcatSelection" style="display: none;">
+            <div class="subcat-header">
+              <button class="btn btn-secondary btn-back" id="backToLevelsBtn">⬅️ ย้อนกลับ</button>
+              <h2 class="section-title" id="selectedLevelTitle" style="margin-top: 1rem;">วิชาและสาขาย่อย: มัธยมศึกษาตอนปลาย</h2>
+            </div>
+            
+            <div class="subject-subcat-container" id="subjectSubcatContainer">
+              <!-- Dynamically populated from JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Test Taking Area -->
+        <div id="testArea" class="test-area" style="display:none">
+          <div class="exam-timer-bar" id="examTimerBar">
+            <span class="exam-timer-icon">⏱️</span>
+            <span class="exam-timer-text" id="examTimerText">10:00</span>
+            <div class="exam-timer-progress">
+              <div class="exam-timer-fill" id="examTimerFill" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="card glass-card">
+            <div class="test-header">
+              <span class="test-subject-label" id="testSubjectLabel">วิชา</span>
+              <span class="test-question-counter" id="testQuestionCounter">ข้อ 1 / 5</span>
+            </div>
+            <div class="test-progress-bar">
+              <div class="test-progress-fill" id="testProgressFill" style="width:0%"></div>
+            </div>
+            <div class="question-area" id="questionArea">
+              <p class="question-text" id="questionText">โจทย์จะแสดงที่นี่</p>
+              <div class="options-list" id="optionsList"></div>
+            </div>
+            <div class="test-nav-buttons">
+              <button class="btn btn-secondary" id="prevQuestionBtn">◀ ก่อนหน้า</button>
+              <button class="btn btn-primary" id="nextQuestionBtn">ถัดไป ▶</button>
+              <button class="btn btn-success" id="submitTestBtn" style="display:none">📤 ส่งคำตอบ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Test Results -->
+        <div id="testResults" class="test-results" style="display:none">
+          <div class="card glass-card">
+            <h2 class="card-title">📊 ผลการทดสอบ</h2>
+            <div class="score-display" id="scoreDisplay">
+              <div class="score-circle">
+                <span class="score-value" id="scoreValue">0</span>
+                <span class="score-total" id="scoreTotal">/ 5</span>
+              </div>
+              <span class="score-percent" id="scorePercent">0%</span>
+            </div>
+            <div class="results-list" id="resultsList"></div>
+            <button class="btn btn-primary" id="backToTestsBtn" style="margin-top:1rem">🔄 กลับไปเลือกข้อสอบ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: Study Timer -->
+    <section class="page" id="page-timer">
+      <div class="page-container">
+        <div class="timer-mode-selector">
+          <button class="timer-mode-btn active" data-mode="pomodoro" id="pomodoroModeBtn">🍅 Pomodoro</button>
+          <button class="timer-mode-btn" data-mode="stopwatch" id="stopwatchModeBtn">⏱️ จับเวลา</button>
+        </div>
+
+        <div class="card glass-card timer-card">
+          <div class="timer-circle" id="timerCircle">
+            <svg class="timer-svg" viewBox="0 0 200 200">
+              <circle class="timer-bg-circle" cx="100" cy="100" r="90" />
+              <circle class="timer-progress-circle" id="timerProgressCircle" cx="100" cy="100" r="90" />
+            </svg>
+            <div class="timer-display">
+              <span class="timer-time" id="timerTime">25:00</span>
+              <span class="timer-label" id="timerLabel">เรียน</span>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <button class="btn btn-primary timer-btn" id="timerStartBtn">▶ เริ่ม</button>
+            <button class="btn btn-secondary timer-btn" id="timerPauseBtn" style="display:none">⏸ หยุดชั่วคราว</button>
+            <button class="btn btn-danger timer-btn" id="timerResetBtn">🔄 รีเซ็ต</button>
+          </div>
+        </div>
+
+        <div class="card glass-card">
+          <h3 class="card-title">📈 สถิติการเรียน</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-value" id="statToday">0 นาที</span>
+              <span class="stat-label">วันนี้</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="statWeek">0 นาที</span>
+              <span class="stat-label">สัปดาห์นี้</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="statSessions">0 รอบ</span>
+              <span class="stat-label">Pomodoro สะสม</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="quizData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
